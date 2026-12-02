@@ -12,7 +12,7 @@ import { MenuCard } from './MenuCard';
 import { CourseSheet } from './CourseSheet';
 import { DayStrip } from './DayStrip';
 import { DayView } from './DayView';
-import { navigate, useIsWide, useNow } from './hooks';
+import { navigate, useIsWide, useNow, useSwipe } from './hooks';
 import { TopBar } from './TopBar';
 import { WeekGrid } from './WeekGrid';
 
@@ -113,6 +113,10 @@ export function TimetableView({ route, meta, compact, showMenu, onChangeTarget }
     else go(addWeeks(week, step), step === 1 ? 'm' : 'f');
   };
 
+  const weekMode = wide || compact;
+  // The whole area under the top bar reacts to swipes, even where there is no course.
+  const areaSwipe = useSwipe((d) => (weekMode || courses.length === 0 ? go(addWeeks(week, d)) : swipe(d)));
+
   const showGroups = route.target.kind !== 'group';
   const loading = data.status === 'loading' || (route.target.kind === 'group' && meta.status === 'loading');
   const error = data.status === 'error' || (route.target.kind === 'group' && meta.status === 'error');
@@ -159,7 +163,6 @@ export function TimetableView({ route, meta, compact, showMenu, onChangeTarget }
         showGroups={showGroups}
         now={now}
         onOpen={setOpen}
-        onSwipeWeek={(d) => go(addWeeks(week, d))}
       />
     );
     const today = menuFor(menu, now);
@@ -181,7 +184,6 @@ export function TimetableView({ route, meta, compact, showMenu, onChangeTarget }
         showGroups={showGroups}
         now={now}
         onOpen={setOpen}
-        onSwipe={swipe}
         menu={(() => {
           const m = menuFor(menu, dateOf(week, day));
           return m ? { day: m, restaurant: menu!.restaurant } : null;
@@ -228,7 +230,7 @@ export function TimetableView({ route, meta, compact, showMenu, onChangeTarget }
           />
         )}
       </TopBar>
-      <main class="main">
+      <main class="main swipe-area" {...areaSwipe}>
         <div key={`${weekKey(week)}-${wide || compact ? '' : day}`} class={dir ? `slide slide-${dir === 1 ? 'next' : 'prev'}` : undefined}>
           {body}
         </div>

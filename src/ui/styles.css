@@ -313,6 +313,9 @@ a {
   display: grid;
   gap: 10px;
   padding-top: 8px;
+}
+
+.swipe-area {
   touch-action: pan-y;
 }
 

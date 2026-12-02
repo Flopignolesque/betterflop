@@ -127,3 +127,21 @@ test('swiping the compact week grid changes week', async () => {
   swipe(container.querySelector('.weekgrid')!, 300, 100);
   expect(window.location.hash).toBe('#/RT/groupe/BUT1/1E/2026-W49');
 });
+
+test('swiping the empty area below the courses changes day', async () => {
+  vi.stubGlobal('fetch', fixtureFetch(routes));
+  const { container } = render(<App />);
+  await screen.findByRole('button', { name: /R101/ });
+  const main = container.querySelector('main')!;
+  const before = screen.getByRole('heading', { level: 2 }).textContent;
+  swipe(main, 300, 100);
+  expect(screen.getByRole('heading', { level: 2 }).textContent).not.toBe(before);
+});
+
+test('swiping an empty week changes week', async () => {
+  vi.stubGlobal('fetch', fixtureFetch({ ...routes, '/fr/api/fetch/scheduledcourses/': () => new Response('[]') }));
+  const { container } = render(<App />);
+  await screen.findByText('Pas de cours cette semaine');
+  swipe(container.querySelector('main')!, 300, 100);
+  expect(window.location.hash).toBe('#/RT/groupe/BUT1/1E/2026-W49');
+});
